@@ -111,6 +111,7 @@ struct DirectoryBrowserView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .background { BrandWatermark() }
         // The title row is drawn here rather than with .navigationTitle and a
         // toolbar button. The tvOS 26 navigation bar forces its own fixed
         // styling on toolbar buttons (a small glyph in a large pill, and text
@@ -254,6 +255,29 @@ struct DirectoryBrowserView: View {
 
     init(initialPath: String? = nil) {
         self.initialPath = initialPath
+    }
+}
+
+/// A large, heavily blurred "EyeZo" behind the browser. It sits behind the
+/// grid at very low contrast so it reads as texture rather than as a label,
+/// hinting at the app's name while you navigate. It stays fixed while the
+/// grid scrolls over it, and is hidden from hit testing and accessibility.
+private struct BrandWatermark: View {
+    var body: some View {
+        GeometryReader { proxy in
+            Text("EyeZo")
+                .font(.system(size: proxy.size.height * 0.6, weight: .black, design: .rounded))
+                // Sized slightly wider than the screen so the outer letters
+                // run off the edges; fixedSize keeps it from truncating.
+                .fixedSize()
+                .foregroundStyle(.primary.opacity(0.07))
+                .blur(radius: 45)
+                .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+        .clipped()
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
